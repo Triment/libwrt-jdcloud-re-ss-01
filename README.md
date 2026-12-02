@@ -15,7 +15,7 @@
 ## 内置功能
 
 - **代理**：OpenWrt-nikki `2026.10.10`，内置 Mihomo Meta `v1.19.34`。
-- **代理管理**：`luci-app-nikki`，包含订阅、配置、插件混入、访问控制、日志和定时重启；附带简体中文翻译。
+- **代理管理**：`luci-app-nikki`，包含订阅、配置、插件混入、cgroupv2 访问控制、日志和定时重启；附带简体中文翻译。
 - **透明代理**：支持 Redirect、TPROXY 和 TUN，覆盖 IPv4 / IPv6，基于 firewall4 与 nftables。
 - **内核支持**：`kmod-tun`、`kmod-dummy`、`kmod-inet-diag`、`kmod-nft-socket`、`kmod-nft-tproxy`。
 - **异地组网**：VNT2。
@@ -47,7 +47,7 @@
 - **`nikki-*-squashfs-factory.bin`**：Hugo U-Boot 首次刷入。
 - **`nikki-*-squashfs-sysupgrade.bin`**：LuCI 在线升级。
 
-RE-SS-01 内核使用 LZMA FIT 压缩，保留设备定义的 `6144k` 内核上限和 factory 根文件系统偏移。构建会检查 Nikki、Mihomo 和中文翻译软件包，检查 nftables、TUN、dummy 和 inet-diag 内核支持，并拒绝旧代理组件进入固件。
+RE-SS-01 内核使用 LZMA FIT 压缩，保留设备定义的 `6144k` 内核上限和 factory 根文件系统偏移。构建会检查 Nikki、Mihomo 和中文翻译软件包，检查 nftables、TUN、dummy、inet-diag、cgroup 和 socket cgroup 内核支持，并拒绝旧代理组件进入固件。
 
 Actions Artifact 名称为 `jdcloud_re-ss-01_nikki`，Release 标签为 `nikki-v<构建编号>`。同时附带软件包清单、完整构建配置、版本记录和 `nikki-SHA256SUMS`。构建失败时，`nikki-diagnostics` Artifact 保存编译日志、配置日志及构建配置。
 

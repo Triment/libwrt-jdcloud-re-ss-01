@@ -120,7 +120,8 @@ jobs:
             CONFIG_PACKAGE_luci-app-vnt2 CONFIG_PACKAGE_ca-bundle CONFIG_PACKAGE_curl CONFIG_PACKAGE_yq \
             CONFIG_PACKAGE_firewall4 CONFIG_PACKAGE_ip-full CONFIG_PACKAGE_kmod-inet-diag \
             CONFIG_PACKAGE_kmod-nft-socket CONFIG_PACKAGE_kmod-nft-tproxy CONFIG_PACKAGE_kmod-tun \
-            CONFIG_PACKAGE_kmod-dummy CONFIG_PACKAGE_luci-theme-liquid; do
+            CONFIG_PACKAGE_kmod-dummy CONFIG_KERNEL_CGROUPS CONFIG_KERNEL_CGROUP_NET_CLASSID \
+            CONFIG_PACKAGE_luci-theme-liquid; do
             grep -Fxq "$symbol=y" .config || { echo "::error::Required option missing: $symbol"; exit 1; }
           done
           if grep -E '^CONFIG_PACKAGE_(luci-app-run|meow|luci-app-meow|luci-i18n-meow-[^=]*|mihomo-alpha|honk|luci-app-honk|luci-lib-daeuniverse|luci-i18n-daeuniverse-[^=]*|dae|daed[^=]*|luci-app-dae[^=]*|vmlinux-btf(-builtin)?|v2ray-geoip|v2ray-geosite)=[ym]$' .config; then
@@ -162,7 +163,8 @@ jobs:
           [ "${#NIKKI_IMAGES[@]}" -eq 2 ] || { echo "::error::Expected factory and sysupgrade images for JDCloud RE-SS-01"; exit 1; }
           NIKKI_KERNEL_CONFIGS=(openwrt/build_dir/target-*/linux-qualcommax_ipq60xx/linux-*/.config)
           [ "${#NIKKI_KERNEL_CONFIGS[@]}" -eq 1 ] || { echo "::error::Kernel configuration missing or ambiguous"; exit 1; }
-          for symbol in CONFIG_NFT_SOCKET CONFIG_NFT_TPROXY CONFIG_NFT_REDIR CONFIG_NF_NAT CONFIG_TUN CONFIG_IP_MULTIPLE_TABLES CONFIG_INET_DIAG CONFIG_DUMMY; do
+          for symbol in CONFIG_CGROUPS CONFIG_SOCK_CGROUP_DATA CONFIG_NFT_SOCKET CONFIG_NF_SOCKET_IPV4 CONFIG_NF_SOCKET_IPV6 \
+            CONFIG_NFT_TPROXY CONFIG_NFT_REDIR CONFIG_NF_NAT CONFIG_TUN CONFIG_IP_MULTIPLE_TABLES CONFIG_INET_DIAG CONFIG_DUMMY; do
             grep -Eq "^$symbol=(y|m)$" "${NIKKI_KERNEL_CONFIGS[0]}" || { echo "::error::Kernel missing Nikki support: $symbol"; exit 1; }
           done
           if grep -Fxq 'CONFIG_DEBUG_INFO_BTF=y' "${NIKKI_KERNEL_CONFIGS[0]}"; then
