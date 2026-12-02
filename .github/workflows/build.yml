@@ -57,6 +57,16 @@ jobs:
           done
           ./scripts/feeds install -p vnt2 luci-app-vnt2
           ./scripts/feeds install -f -p nikki mihomo-meta nikki luci-app-nikki
+          # Unused packages that still reference LibWrt's unavailable kmod-nf-conntrack6.
+          if grep -Eq '(^|[+[:space:]])(jool|openvswitch|kmod-nf-conntrack6)([[:space:]]|$)' \
+            package/feeds/vnt2/luci-app-vnt2/Makefile; then
+            echo "::error::VNT2 now depends on a package removed to avoid kmod-nf-conntrack6"
+            exit 1
+          fi
+          for package in jool openvswitch; do
+            rm -rf "package/feeds/packages/$package"
+            test ! -e "package/feeds/packages/$package" || { echo "::error::Failed to remove unused feed package: $package"; exit 1; }
+          done
           for package in mihomo-meta nikki luci-app-nikki; do
             test -f "package/feeds/nikki/$package/Makefile" || { echo "::error::Nikki feed package was not installed: $package"; exit 1; }
           done
