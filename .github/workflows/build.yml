@@ -63,6 +63,16 @@ jobs:
           test "$(git -C feeds/nikki rev-parse HEAD)" = "$NIKKI_COMMIT" || { echo "::error::Nikki feed commit does not match $NIKKI_COMMIT"; exit 1; }
           grep -Fxq "PKG_VERSION:=$NIKKI_VERSION" feeds/nikki/nikki/Makefile || { echo "::error::Nikki package version and workflow differ"; exit 1; }
           grep -Fxq "PKG_VERSION:=$MIHOMO_VERSION" feeds/nikki/mihomo-meta/Makefile || { echo "::error::Mihomo package version and workflow differ"; exit 1; }
+          # Both variants declare each other in CONFLICTS, which forms a Kconfig dependency cycle.
+          for makefile in feeds/nikki/mihomo-alpha/Makefile feeds/nikki/mihomo-meta/Makefile; do
+            test -f "$makefile" || { echo "::error::Mihomo Makefile missing: $makefile"; exit 1; }
+            sed -E '/^[[:space:]]*CONFLICTS:=mihomo-(alpha|meta)[[:space:]]*$/d' "$makefile" > "$makefile.tmp"
+            mv "$makefile.tmp" "$makefile"
+            if grep -Eq '^[[:space:]]*CONFLICTS:=mihomo-(alpha|meta)[[:space:]]*$' "$makefile"; then
+              echo "::error::Failed to remove Mihomo variant conflict metadata: $makefile"
+              exit 1
+            fi
+          done
 
       - name: Patch vnt2 postinst
         run: |
